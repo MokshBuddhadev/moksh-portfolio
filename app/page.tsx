@@ -1,6 +1,6 @@
-
 import { Navbar } from "@/components/nav/Navbar";
 import { GreetingOverlay } from "@/components/hero/GreetingOverlay";
+import { Bot } from "@/components/hero/Bot";
 import { About } from "@/components/sections/About";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
@@ -17,21 +17,39 @@ export default function Home() {
       <Preloader />
       <CursorTrail />
       <NoiseOverlay />
+      <Bot />
       <Navbar />
 
-      <main className="bg-bg-primary text-text-primary">
-        <section className="relative min-h-screen flex flex-col justify-center overflow-hidden">
+      <main>
+        <section
+          style={{
+            position: "relative",
+            minHeight: "100vh",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            overflow: "hidden",
+          }}
+        >
           <GreetingOverlay />
         </section>
 
-        <div className="max-w-7xl mx-auto px-6 pb-32 space-y-32">
+        <div
+          className="container"
+          style={{
+            paddingBottom: 128,
+            display: "flex",
+            flexDirection: "column",
+            gap: 128,
+          }}
+        >
           <About />
           <Projects />
           <Skills />
           <Research />
           <Beyond />
         </div>
-        
+
         <Contact />
       </main>
     </>

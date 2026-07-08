@@ -7,32 +7,53 @@ import { MetricPill } from "@/components/ui/MetricPill";
 
 export function About() {
   const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section) return;
-    
-    const cards = section.querySelectorAll(".bento-card");
+    const heading = headingRef.current;
+    const body = bodyRef.current;
+    const stats = statsRef.current;
+    if (!section || !heading || !body || !stats) return;
 
     if (reduced) {
-      gsap.set(cards, { opacity: 1, y: 0 });
+      gsap.set([heading, body, stats], { opacity: 1, y: 0 });
+      gsap.set(heading, { clipPath: "inset(0 0 0 0)" });
       return;
     }
 
-    gsap.set(cards, { opacity: 0, y: 40 });
+    gsap.set(heading, { clipPath: "inset(0 0 100% 0)", opacity: 1 });
+    gsap.set(body, { opacity: 0, y: 30 });
+    gsap.set(stats, { opacity: 0, y: 30 });
 
     const ctx = gsap.context(() => {
-      gsap.to(cards, {
+      // Clip-reveal for heading
+      gsap.to(heading, {
+        clipPath: "inset(0 0 0% 0)",
+        duration: 0.7,
+        ease: "power4.out",
+        scrollTrigger: { trigger: section, start: "top 75%" },
+      });
+
+      // Fade-up for body
+      gsap.to(body, {
         opacity: 1,
         y: 0,
-        duration: 0.8,
-        stagger: 0.1,
+        duration: 0.6,
         ease: "power3.out",
-        scrollTrigger: { 
-          trigger: section,
-          start: "top 80%",
-        },
+        scrollTrigger: { trigger: section, start: "top 70%" },
+      });
+
+      // Scale-in for stats
+      gsap.to(stats, {
+        opacity: 1,
+        y: 0,
+        duration: 0.7,
+        ease: "power3.out",
+        scrollTrigger: { trigger: stats, start: "top 85%" },
       });
     }, sectionRef);
 
@@ -40,13 +61,45 @@ export function About() {
   }, [reduced]);
 
   return (
-    <section ref={sectionRef} id="about" className="scroll-mt-32">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bento-card col-span-1 md:col-span-2 p-8 md:p-12 flex flex-col justify-center">
-          <h2 className="font-display text-3xl font-semibold leading-tight text-text-primary md:text-5xl">
-            Building AI that earns its keep.
-          </h2>
-          <p className="mt-6 font-body text-base leading-relaxed text-text-secondary max-w-xl">
+    <section ref={sectionRef} id="about" style={{ scrollMarginTop: "8rem" }}>
+      {/* Lead statement + body — offset layout */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr",
+          gap: 40,
+          marginBottom: 48,
+        }}
+      >
+        <h2
+          ref={headingRef}
+          className="font-display"
+          style={{
+            fontSize: "clamp(2.25rem, 5vw, 3.5rem)",
+            fontWeight: 600,
+            lineHeight: 1.1,
+            color: "var(--ink)",
+            maxWidth: 700,
+          }}
+        >
+          Building AI that earns its keep.
+        </h2>
+
+        <div
+          ref={bodyRef}
+          style={{
+            maxWidth: "60ch",
+            marginLeft: "auto",
+            paddingLeft: 24,
+          }}
+        >
+          <p
+            style={{
+              fontSize: "1.1rem",
+              lineHeight: 1.65,
+              color: "var(--slate)",
+            }}
+          >
             I&apos;m a final-year CS student at Manipal University Jaipur
             obsessed with the mechanics of how language models actually work —
             not just using them, but instrumenting, evaluating, and pushing
@@ -54,23 +107,38 @@ export function About() {
             compliance to NL-to-SQL engines over oceanographic datasets.
           </p>
         </div>
+      </div>
 
-        <div className="bento-card col-span-1 p-8 flex flex-col items-center justify-center text-center">
-          <div className="text-5xl font-display font-bold text-text-primary mb-2">8.39</div>
-          <div className="text-sm font-mono text-text-secondary uppercase tracking-widest">CGPA</div>
-          <div className="mt-4 text-xs text-text-secondary opacity-60">MUJ 2027</div>
+      {/* Stats mosaic — uneven sizes, varied vertical position */}
+      <div
+        ref={statsRef}
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: 16,
+          alignItems: "start",
+        }}
+      >
+        <div style={{ marginTop: 0 }}>
+          <MetricPill value={8.39} label="CGPA" decimals={2} />
         </div>
-
-        <div className="bento-card col-span-1 md:col-span-3 p-8 flex gap-6 overflow-x-auto hide-scrollbar">
-          <div className="min-w-fit">
-            <MetricPill value={0.9404} label="CV-AUC — Credit Risk" decimals={4} />
-          </div>
-          <div className="min-w-fit">
-            <MetricPill value={95} label="Query success — FloatChat" suffix="%" decimals={0} />
-          </div>
-          <div className="min-w-fit">
-            <MetricPill value={17} label="Classifiers benchmarked" decimals={0} />
-          </div>
+        <div style={{ marginTop: 24 }}>
+          <MetricPill value={0.773} label="CV-AUC — Credit Risk" decimals={4} />
+        </div>
+        <div style={{ marginTop: 8 }}>
+          <MetricPill
+            value={95}
+            label="Query success — FloatChat"
+            suffix="%"
+            decimals={0}
+          />
+        </div>
+        <div style={{ marginTop: 32 }}>
+          <MetricPill
+            value={17}
+            label="Classifiers benchmarked"
+            decimals={0}
+          />
         </div>
       </div>
     </section>

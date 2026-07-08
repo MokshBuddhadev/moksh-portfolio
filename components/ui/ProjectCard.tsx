@@ -20,40 +20,139 @@ export function ProjectCard({
   github,
 }: ProjectCardProps) {
   return (
-    <article className="bento-card group flex flex-col justify-between p-8">
-      <div>
-        <p className="font-mono text-xs text-text-secondary">{index}</p>
-        <h3 className="mt-2 font-display text-2xl font-semibold text-text-primary">{name}</h3>
-        <p className="mt-2 font-body text-sm leading-relaxed text-text-secondary">
-          {descriptor}
+    <article
+      className="magnetic-hover"
+      style={{
+        display: "grid",
+        gridTemplateColumns: "1fr",
+        gap: 24,
+        padding: "40px 0",
+        borderBottom: "1px solid var(--mist)",
+        transition:
+          "transform 0.4s var(--ease-signature), border-color 0.3s ease",
+      }}
+      onMouseEnter={(e) => {
+        const el = e.currentTarget;
+        el.style.borderColor = "var(--ink)";
+      }}
+      onMouseLeave={(e) => {
+        const el = e.currentTarget;
+        el.style.borderColor = "var(--mist)";
+      }}
+    >
+      {/* Top row: index + name + descriptor */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "baseline",
+          gap: 16,
+          flexWrap: "wrap",
+        }}
+      >
+        <span
+          className="font-mono"
+          style={{
+            fontSize: "0.78rem",
+            color: "var(--slate)",
+            letterSpacing: "0.06em",
+          }}
+        >
+          {index}
+        </span>
+        <h3
+          className="font-display"
+          style={{
+            fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
+            fontWeight: 600,
+            color: "var(--ink)",
+            lineHeight: 1.1,
+          }}
+        >
+          {name}
+        </h3>
+        <span
+          style={{
+            fontSize: "0.95rem",
+            color: "var(--slate)",
+            fontStyle: "italic",
+          }}
+        >
+          — {descriptor}
+        </span>
+      </div>
+
+      {/* Body row: overview + meta */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr auto",
+          gap: 32,
+          alignItems: "start",
+        }}
+      >
+        <p
+          style={{
+            fontSize: "0.95rem",
+            lineHeight: 1.65,
+            color: "var(--slate)",
+            maxWidth: "55ch",
+          }}
+        >
+          {overview}
         </p>
 
-        <div className="mt-6 font-body text-sm leading-relaxed text-text-primary/90 opacity-80">
-          {overview}
+        {/* Metric callout */}
+        <div style={{ textAlign: "right", minWidth: 120 }}>
+          <span
+            className="font-display"
+            style={{
+              display: "block",
+              fontSize: "clamp(1.5rem, 2.5vw, 2rem)",
+              fontWeight: 700,
+              color: "var(--ink)",
+              lineHeight: 1,
+            }}
+          >
+            {metric}
+          </span>
         </div>
       </div>
 
-      <div className="mt-8">
-        <div className="flex flex-wrap gap-2 mb-6">
+      {/* Bottom row: tags + link */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 12,
+        }}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-md border border-border-light bg-bg-primary px-2.5 py-1.5 font-mono text-[11px] text-text-secondary"
-            >
+            <span key={tag} className="tag">
               {tag}
             </span>
           ))}
         </div>
-        
-        <p className="font-display text-3xl font-bold text-text-primary">
-          {metric}
-        </p>
-        
+
         <a
           href={`https://${github}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-6 inline-block font-mono text-sm text-text-secondary hover:text-text-primary transition-colors hover:underline underline-offset-4"
+          className="font-mono magnetic-hover"
+          style={{
+            fontSize: "0.82rem",
+            color: "var(--slate)",
+            letterSpacing: "0.04em",
+            transition: "color 0.2s ease",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.color = "var(--signal)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.color = "var(--slate)";
+          }}
         >
           → GitHub
         </a>

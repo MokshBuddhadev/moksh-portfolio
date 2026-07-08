@@ -16,24 +16,27 @@ export function Projects() {
     const track = trackRef.current;
     if (!section || !track) return;
 
+    const items = track.querySelectorAll("article");
+
     if (reduced) {
-      gsap.set(track.children, { opacity: 1, y: 0 });
+      gsap.set(items, { opacity: 1, x: 0 });
       return;
     }
 
+    // Slide from left, staggered
+    gsap.set(items, { opacity: 0, x: -40 });
+
     const ctx = gsap.context(() => {
-      gsap.set(track.children, { opacity: 0, y: 60 });
-      
-      ScrollTrigger.batch(track.children, {
+      ScrollTrigger.batch(items, {
         start: "top 85%",
         onEnter: (elements) => {
           gsap.to(elements, {
             opacity: 1,
-            y: 0,
-            stagger: 0.1,
-            duration: 0.8,
+            x: 0,
+            stagger: 0.07,
+            duration: 0.7,
             ease: "power3.out",
-            overwrite: true
+            overwrite: true,
           });
         },
       });
@@ -43,16 +46,22 @@ export function Projects() {
   }, [reduced]);
 
   return (
-    <section ref={sectionRef} id="projects" className="scroll-mt-32">
-      <div className="mb-12">
-        <h2 className="font-display text-4xl font-semibold leading-tight text-text-primary md:text-5xl">
+    <section ref={sectionRef} id="projects" style={{ scrollMarginTop: "8rem" }}>
+      <div style={{ marginBottom: 48 }}>
+        <h2
+          className="font-display"
+          style={{
+            fontSize: "clamp(2.25rem, 5vw, 3rem)",
+            fontWeight: 600,
+            lineHeight: 1.1,
+            color: "var(--ink)",
+          }}
+        >
           Selected Work
         </h2>
       </div>
-      <div
-        ref={trackRef}
-        className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-      >
+
+      <div ref={trackRef}>
         {PROJECTS.map((project) => (
           <ProjectCard key={project.index} {...project} />
         ))}

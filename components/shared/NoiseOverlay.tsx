@@ -1,11 +1,17 @@
 export function NoiseOverlay() {
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-[5]"
-      style={{ opacity: 0.04 }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 5,
+        pointerEvents: "none",
+        opacity: 0.03,
+        mixBlendMode: "multiply",
+      }}
       aria-hidden="true"
     >
-      <svg className="h-full w-full">
+      <svg style={{ width: "100%", height: "100%" }}>
         <filter id="noise-filter">
           <feTurbulence
             type="fractalNoise"

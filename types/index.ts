@@ -7,9 +7,10 @@ export interface Skill {
 }
 
 export interface Project {
-  id: string;
+  index: string;
   name: string;
   descriptor: string;
+  overview: string;
   metric: string;
   tags: string[];
   github: string;

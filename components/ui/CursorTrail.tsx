@@ -5,14 +5,14 @@ import { useEffect, useRef, useState } from "react";
 export function CursorTrail() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
   const mouse = useRef({ x: -100, y: -100 });
   const dotPos = useRef({ x: -100, y: -100 });
   const ringPos = useRef({ x: -100, y: -100 });
-  const glowPos = useRef({ x: -100, y: -100 });
   const rafRef = useRef<number>(0);
   const [mounted, setMounted] = useState(false);
   const isHovering = useRef(false);
+  const hoverLabel = useRef("");
 
   useEffect(() => {
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
@@ -29,53 +29,62 @@ export function CursorTrail() {
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
     const animate = () => {
-      // Smoother follow with graduated easing
-      dotPos.current.x = lerp(dotPos.current.x, mouse.current.x, 0.28);
-      dotPos.current.y = lerp(dotPos.current.y, mouse.current.y, 0.28);
-
-      ringPos.current.x = lerp(ringPos.current.x, mouse.current.x, 0.14);
-      ringPos.current.y = lerp(ringPos.current.y, mouse.current.y, 0.14);
-
-      glowPos.current.x = lerp(glowPos.current.x, mouse.current.x, 0.08);
-      glowPos.current.y = lerp(glowPos.current.y, mouse.current.y, 0.08);
+      dotPos.current.x = lerp(dotPos.current.x, mouse.current.x, 0.25);
+      dotPos.current.y = lerp(dotPos.current.y, mouse.current.y, 0.25);
+      ringPos.current.x = lerp(ringPos.current.x, mouse.current.x, 0.15);
+      ringPos.current.y = lerp(ringPos.current.y, mouse.current.y, 0.15);
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate(${dotPos.current.x}px, ${dotPos.current.y}px) translate(-50%, -50%)`;
       }
+
       if (ringRef.current) {
-        ringRef.current.style.transform = `translate(${ringPos.current.x}px, ${ringPos.current.y}px) translate(-50%, -50%) scale(${isHovering.current ? 1.8 : 1})`;
+        const scale = isHovering.current ? 1.6 : 1;
+        ringRef.current.style.transform = `translate(${ringPos.current.x}px, ${ringPos.current.y}px) translate(-50%, -50%) scale(${scale})`;
       }
-      if (glowRef.current) {
-        glowRef.current.style.transform = `translate(${glowPos.current.x}px, ${glowPos.current.y}px) translate(-50%, -50%)`;
+
+      if (labelRef.current) {
+        labelRef.current.style.opacity =
+          isHovering.current && hoverLabel.current ? "1" : "0";
+        if (hoverLabel.current) {
+          labelRef.current.textContent = hoverLabel.current;
+        }
       }
 
       rafRef.current = requestAnimationFrame(animate);
     };
 
-    const onEnterInteractive = () => {
+    const onEnterInteractive = (e: Event) => {
       isHovering.current = true;
-      if (ringRef.current) {
-        ringRef.current.style.borderColor = "rgba(167, 139, 250, 0.6)";
-        ringRef.current.style.backgroundColor = "rgba(167, 139, 250, 0.06)";
-      }
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate(${dotPos.current.x}px, ${dotPos.current.y}px) translate(-50%, -50%) scale(0.6)`;
+      const el = e.currentTarget as HTMLElement;
+      if (el.tagName === "A") {
+        const href = el.getAttribute("href") || "";
+        if (href.endsWith(".pdf")) {
+          hoverLabel.current = "SAVE";
+        } else if (href.startsWith("http") || href.startsWith("mailto")) {
+          hoverLabel.current = "OPEN";
+        } else {
+          hoverLabel.current = "VIEW";
+        }
+      } else {
+        hoverLabel.current = "";
       }
     };
 
     const onLeaveInteractive = () => {
       isHovering.current = false;
-      if (ringRef.current) {
-        ringRef.current.style.borderColor = "rgba(167, 139, 250, 0.5)";
-        ringRef.current.style.backgroundColor = "transparent";
-      }
+      hoverLabel.current = "";
     };
 
     const bindInteractive = () => {
-      document.querySelectorAll("a, button, [role='button']").forEach((el) => {
-        el.addEventListener("mouseenter", onEnterInteractive);
-        el.addEventListener("mouseleave", onLeaveInteractive);
-      });
+      document
+        .querySelectorAll("a, button, [role='button']")
+        .forEach((el) => {
+          el.removeEventListener("mouseenter", onEnterInteractive);
+          el.removeEventListener("mouseleave", onLeaveInteractive);
+          el.addEventListener("mouseenter", onEnterInteractive);
+          el.addEventListener("mouseleave", onLeaveInteractive);
+        });
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
@@ -90,10 +99,6 @@ export function CursorTrail() {
       cancelAnimationFrame(rafRef.current);
       observer.disconnect();
       document.documentElement.classList.remove("no-native-cursor");
-      document.querySelectorAll("a, button, [role='button']").forEach((el) => {
-        el.removeEventListener("mouseenter", onEnterInteractive);
-        el.removeEventListener("mouseleave", onLeaveInteractive);
-      });
     };
   }, []);
 
@@ -101,46 +106,59 @@ export function CursorTrail() {
 
   return (
     <>
-      {/* Soft glow that trails behind */}
-      <div
-        ref={glowRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9997]"
-        style={{
-          width: "80px",
-          height: "80px",
-          borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(167,139,250,0.06) 0%, transparent 70%)",
-          willChange: "transform",
-          mixBlendMode: "screen",
-        }}
-        aria-hidden="true"
-      />
-      {/* Outer ring with smooth follow */}
+      {/* Trailing ring */}
       <div
         ref={ringRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9999]"
         style={{
-          width: "36px",
-          height: "36px",
+          position: "fixed",
+          left: 0,
+          top: 0,
+          zIndex: 9999,
+          width: 32,
+          height: 32,
           borderRadius: "50%",
-          border: "1.5px solid rgba(167, 139, 250, 0.5)",
-          transition: "border-color 0.3s ease, background-color 0.3s ease, width 0.3s ease, height 0.3s ease",
+          border: "1.5px solid var(--mist)",
+          pointerEvents: "none",
+          transition:
+            "border-color 0.3s ease, width 0.3s ease, height 0.3s ease",
           willChange: "transform",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
         }}
         aria-hidden="true"
-      />
-      {/* Inner dot — snappy follow */}
+      >
+        <span
+          ref={labelRef}
+          className="font-mono"
+          style={{
+            fontSize: 8,
+            fontWeight: 500,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: "var(--ink)",
+            opacity: 0,
+            transition: "opacity 0.2s ease",
+            whiteSpace: "nowrap",
+            userSelect: "none",
+          }}
+        />
+      </div>
+
+      {/* Dot */}
       <div
         ref={dotRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9999]"
         style={{
-          width: "6px",
-          height: "6px",
+          position: "fixed",
+          left: 0,
+          top: 0,
+          zIndex: 9999,
+          width: 8,
+          height: 8,
           borderRadius: "50%",
-          backgroundColor: "#a78bfa",
-          boxShadow: "0 0 8px rgba(167, 139, 250, 0.6), 0 0 20px rgba(167, 139, 250, 0.2)",
+          backgroundColor: "var(--ink)",
+          pointerEvents: "none",
           willChange: "transform",
-          transition: "transform 0.15s ease",
         }}
         aria-hidden="true"
       />

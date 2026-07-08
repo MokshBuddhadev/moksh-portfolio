@@ -25,16 +25,16 @@ export const SKILLS: { name: string; group: SkillGroup; description: string }[] 
 ];
 
 export const SKILL_COLORS: Record<SkillGroup, string> = {
-  ml: "#a78bfa",
-  llm: "#22d3ee",
-  backend: "#f59e0b",
-  language: "#a1a1aa",
+  ml: "#5B4FE8",      // Signal
+  llm: "#2E22A6",     // Signal Deep
+  backend: "#6B6B65", // Slate
+  language: "#0A0A0A", // Ink
 };
 
 export const SKILL_GROUP_LABELS: Record<SkillGroup, string> = {
-  ml: "ML / AI Core",
-  llm: "LLM / GenAI",
-  backend: "Backend / Infra",
+  ml: "ML & AI Core",
+  llm: "LLM & GenAI",
+  backend: "Backend & Infra",
   language: "Languages",
 };
 

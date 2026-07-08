@@ -39,4 +39,14 @@ export const PROJECTS: Project[] = [
     tags: ["Llama 3.1 70B", "PostGIS", "Tool-calling", "FastAPI"],
     github: "github.com/MokshBuddhadev",
   },
+  {
+    index: "04",
+    name: "Lead Scoring Pipeline",
+    descriptor: "Zero-cost AI lead scoring. Free-tier everything.",
+    overview:
+      "End-to-end automation pipeline: Google Forms captures leads, Zapier orchestrates the flow, Mistral-7B-Instruct via Hugging Face\u2019s free inference API scores and qualifies each lead, results land in Google Sheets, and Gmail sends personalized follow-ups. Includes a bonus lead-scoring agent. Built entirely on free tiers.",
+    metric: "Fully automated",
+    tags: ["Mistral-7B", "Zapier", "HuggingFace API", "Google Sheets"],
+    github: "github.com/MokshBuddhadev",
+  },
 ];

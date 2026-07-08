@@ -1,27 +1,20 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ScrollTriggerProvider } from "@/components/shared/ScrollTriggerProvider";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
+const geist = localFont({
+  src: "./fonts/GeistVF.woff",
+  variable: "--font-sans",
   display: "swap",
+  weight: "100 900",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-body",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const geistMono = localFont({
+  src: "./fonts/GeistMonoVF.woff",
   variable: "--font-mono",
   display: "swap",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -47,9 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased`}
-      >
+      <body className={`${geist.variable} ${geistMono.variable}`}>
         <ScrollTriggerProvider>{children}</ScrollTriggerProvider>
       </body>
     </html>

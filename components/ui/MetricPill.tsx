@@ -27,6 +27,7 @@ export function MetricPill({
     if (!pill || !numberEl) return;
 
     if (typeof value === "string") {
+      numberEl.textContent = value;
       if (reduced) return;
       const trigger = ScrollTrigger.create({
         trigger: pill,
@@ -56,14 +57,13 @@ export function MetricPill({
       onEnter: () => {
         gsap.to(obj, {
           val: finalVal,
-          duration: 1.5, // Slower, smoother count
+          duration: 1.5,
           ease: "power3.out",
           onUpdate: () => {
             numberEl.textContent = `${obj.val.toFixed(decimals)}${suffix}`;
           },
         });
-        
-        // Also animate the pill itself slightly
+
         gsap.fromTo(
           pill,
           { y: 10, opacity: 0 },
@@ -81,18 +81,38 @@ export function MetricPill({
   return (
     <div
       ref={pillRef}
-      className="group relative overflow-hidden rounded-lg border border-ridge bg-terrain px-5 py-4 transition-all duration-300 hover:border-accent/50 hover:shadow-[0_0_15px_rgba(167,139,250,0.1)]"
+      className="card"
+      style={{
+        padding: "20px 24px",
+        transition:
+          "transform 0.3s var(--ease-snappy), border-color 0.3s ease",
+      }}
     >
-      {/* Shine effect on hover */}
-      <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 to-transparent transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
-      
       <span
         ref={numberRef}
-        className="relative z-10 font-display text-2xl font-bold text-accent md:text-3xl"
+        className="font-display"
+        style={{
+          display: "block",
+          fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
+          fontWeight: 700,
+          color: "var(--ink)",
+          lineHeight: 1.1,
+        }}
       >
         {displayValue}
       </span>
-      <p className="relative z-10 mt-1 font-mono text-xs text-fog group-hover:text-salt transition-colors">{label}</p>
+      <p
+        className="font-mono"
+        style={{
+          marginTop: 6,
+          fontSize: "0.72rem",
+          letterSpacing: "0.08em",
+          textTransform: "uppercase",
+          color: "var(--slate)",
+        }}
+      >
+        {label}
+      </p>
     </div>
   );
 }
